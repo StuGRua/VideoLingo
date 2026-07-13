@@ -2,7 +2,14 @@
 try:
     from .ask_gpt import ask_gpt
     from .decorator import except_handler, check_file_exists
-    from .config_utils import load_key, update_key, get_joiner
+    from .config_utils import (
+        get_config_path,
+        get_joiner,
+        load_key,
+        set_config_path,
+        update_key,
+        use_config_path,
+    )
     from rich import print as rprint
 except ImportError:
     pass
@@ -29,5 +36,8 @@ __all__ = [
     "update_key",
     "rprint",
     "get_joiner",
+    "get_config_path",
+    "set_config_path",
+    "use_config_path",
     "check_cancel",
 ]

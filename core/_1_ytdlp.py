@@ -17,6 +17,11 @@ def sanitize_filename(filename):
     # Use default name if filename is empty
     return filename if filename else 'video'
 
+def _load_ytdlp():
+    from yt_dlp import YoutubeDL
+    return YoutubeDL
+
+
 def update_ytdlp():
     try:
         subprocess.check_call([sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"])
@@ -25,10 +30,9 @@ def update_ytdlp():
         rprint("[green]yt-dlp updated[/green]")
     except subprocess.CalledProcessError as e:
         rprint("[yellow]Warning: Failed to update yt-dlp: {e}[/yellow]")
-    from yt_dlp import YoutubeDL
-    return YoutubeDL
+    return _load_ytdlp()
 
-def download_video_ytdlp(url, save_path='output', resolution='1080'):
+def download_video_ytdlp(url, save_path='output', resolution='1080', update=True):
     os.makedirs(save_path, exist_ok=True)
     ydl_opts = {
         'format': 'bestvideo+bestaudio/best' if resolution == 'best' else f'bestvideo[height<={resolution}]+bestaudio/best[height<={resolution}]',
@@ -44,8 +48,9 @@ def download_video_ytdlp(url, save_path='output', resolution='1080'):
     if os.path.exists(cookies_path):
         ydl_opts["cookiefile"] = str(cookies_path)
 
-    # Get YoutubeDL class after updating
-    YoutubeDL = update_ytdlp()
+    # Interactive/legacy callers retain the update behavior. Automation can
+    # explicitly disable this process-global package mutation.
+    YoutubeDL = update_ytdlp() if update else _load_ytdlp()
     with YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
     

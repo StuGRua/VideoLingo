@@ -1,7 +1,6 @@
 import os
 import warnings
 import time
-import subprocess
 import torch
 import functools
 from pathlib import Path
@@ -31,6 +30,7 @@ torch.load = _patched_torch_load
 # =============================================================================
 import whisperx
 from whisperx.audio import load_audio as _whisperx_load_audio, SAMPLE_RATE as _WHISPERX_SR
+from core.asr_backend.hf_mirror import ping_succeeds
 from rich import print as rprint
 from core.utils import *
 MODEL_DIR = load_key("model_dir")
@@ -58,14 +58,10 @@ def check_hf_mirror():
     best_time = float('inf')
     rprint("[cyan]🔍 Checking HuggingFace mirrors...[/cyan]")
     for name, domain in mirrors.items():
-        if os.name == 'nt':
-            cmd = ['ping', '-n', '1', '-w', '3000', domain]
-        else:
-            cmd = ['ping', '-c', '1', '-W', '3', domain]
         start = time.time()
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        reachable = ping_succeeds(domain)
         response_time = time.time() - start
-        if result.returncode == 0:
+        if reachable:
             if response_time < best_time:
                 best_time = response_time
                 fastest_url = f"https://{domain}"

@@ -4,6 +4,25 @@
 
 # Connect the World, Frame by Frame
 
+## JSON CLI (foundation)
+
+```bash
+python -m videolingo_cli --input /absolute/path/video.mp4 \
+  --config /absolute/path/config.yaml \
+  --work-dir /absolute/path/work \
+  --output-dir /absolute/path/artifacts
+```
+
+Use `--url https://...` instead of `--input` for remote input. Relative paths
+are anchored to the repository rather than the caller's working directory.
+The command emits one JSON object on stdout and uses stable exit codes: `0`
+success, `2` invalid arguments, `3` conflict, `4` execution failure, and `130`
+interruption. Jobs persist state in `work-dir/job_state.json`; a completed result
+with the same input and configuration fingerprint is reused, while a different
+fingerprint is reported as a conflict. The worker runs only the download/import,
+ASR, segmentation, translation, and subtitle-alignment stages. Subtitle burning,
+dubbing, TTS, and audio-track synthesis are outside the JSON CLI scope.
+
 <a href="https://trendshift.io/repositories/12200" target="_blank"><img src="https://trendshift.io/api/badge/repositories/12200" alt="Huanshere%2FVideoLingo | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
 [**English**](/README.md)｜[**简体中文**](/translations/README.zh.md)｜[**繁體中文**](/translations/README.zh-TW.md)｜[**日本語**](/translations/README.ja.md)｜[**Español**](/translations/README.es.md)｜[**Русский**](/translations/README.ru.md)｜[**Français**](/translations/README.fr.md)
