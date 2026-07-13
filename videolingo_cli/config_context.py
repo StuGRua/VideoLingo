@@ -4,7 +4,16 @@ from pathlib import Path
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG_PATH = REPOSITORY_ROOT / "config.yaml"
+TRACKED_CONFIG_PATH = REPOSITORY_ROOT / "config.yaml"
+LOCAL_CONFIG_PATH = REPOSITORY_ROOT / "config.local.yaml"
+
+
+def resolve_default_config_path():
+    """Prefer an untracked local config while preserving upstream defaults."""
+    return LOCAL_CONFIG_PATH if LOCAL_CONFIG_PATH.is_file() else TRACKED_CONFIG_PATH
+
+
+DEFAULT_CONFIG_PATH = resolve_default_config_path()
 
 _config_path = DEFAULT_CONFIG_PATH
 _path_lock = threading.RLock()

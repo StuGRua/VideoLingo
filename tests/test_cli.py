@@ -8,7 +8,8 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from videolingo_cli.cli import main, run
+from videolingo_cli.cli import build_parser, main, run
+from videolingo_cli.config_context import DEFAULT_CONFIG_PATH
 from videolingo_cli.models import Artifact, ExitCode, JobStatus
 from videolingo_cli.service import UnavailableSubtitlePipeline
 
@@ -44,6 +45,10 @@ class InterruptingPipeline:
 
 
 class CliTests(unittest.TestCase):
+    def test_default_config_uses_repository_selection(self):
+        args = build_parser().parse_args(["--url", "https://example.com/video"])
+        self.assertEqual(str(DEFAULT_CONFIG_PATH), args.config)
+
     def test_requires_exactly_one_source(self):
         result = run([])
         self.assertEqual(ExitCode.INVALID_ARGUMENT, result.exit_code)
